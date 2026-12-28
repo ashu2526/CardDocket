@@ -131,7 +131,7 @@ class Small(unittest.TestCase):
         import plistlib
         with tempfile.TemporaryDirectory() as d, mock.patch("settings.DATA", d + "/a & b"):
             p = plistlib.loads(autostart.plist(["--tailscale", "--evil"]).encode())
-        self.assertEqual((p["ProgramArguments"][-1], "--no-browser" in p["ProgramArguments"], p["Label"]), ("--tailscale", True, "app.cardstack"))
+        self.assertEqual((p["ProgramArguments"][-1], "--no-browser" in p["ProgramArguments"], p["Label"]), ("--tailscale", True, "app.carddocket"))
         self.assertIn('server.py" "--no-browser"\n', autostart.unit([]))
 
 

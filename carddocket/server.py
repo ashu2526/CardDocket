@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cardstack: your card bills from your own Gmail, paid by you in your own UPI app.
+"""CardDocket: your card bills from your own Gmail, paid by you in your own UPI app.
 
   ./start                 run it, on this computer only
   ./start demo            made-up cards, nothing connected
@@ -32,7 +32,7 @@ class App:
     def __init__(self, data=None, port=4840):
         """data: a folder of made-up cards. Without it, the real ones."""
         self.demo, self.port, self.lock = bool(data), port, threading.Lock()
-        self.db = os.path.join(data, "demo.db") if data else settings.path("cardstack.db")
+        self.db = os.path.join(data, "demo.db") if data else settings.path("carddocket.db")
         self.store = Store(self.db)
         self.hosts, self.name = {"127.0.0.1", "localhost"}, None   # name: this computer's short name, once it is served on the tailnet
         self.busy, self.problem, self.guess, self.signin, self.wake = None, None, None, None, threading.Event()
@@ -60,7 +60,7 @@ class App:
             self.problem = str(e)
             raise
         except Exception as e:   # its text could hold details of a mail, so only its type
-            self.problem = f"Something went wrong while reading mail ({type(e).__name__}). Cardstack will try again."
+            self.problem = f"Something went wrong while reading mail ({type(e).__name__}). CardDocket will try again."
             raise mail.MailError(self.problem)
         finally:
             self.busy = None
@@ -123,7 +123,7 @@ class App:
     def came_back(self, query):
         """Google sent the browser back to /oauth."""
         if not self.signin:
-            raise mail.MailError("Start the sign in again from Cardstack")
+            raise mail.MailError("Start the sign in again from CardDocket")
         settings.change(mail=self.signin.finish(dict(urllib.parse.parse_qsl(query))))
         self.signin = self.problem = None
         self.wake.set()
@@ -231,7 +231,7 @@ def handler(app):
         def do_POST(self):
             if not self.allowed():
                 return
-            if self.headers.get("X-Cardstack") != "1":   # other sites cannot send this header
+            if self.headers.get("X-CardDocket") != "1":   # other sites cannot send this header
                 return self.send(403, {"error": "forbidden"})
             try:
                 n = int(self.headers.get("Content-Length") or 0)
@@ -276,15 +276,15 @@ def on_tailnet(app):
 def main(args):
     show = "demo" in args
     os.umask(0o077)
-    port = int(os.environ.get("CARDSTACK_PORT") or (4842 if show else 4840))
-    folder = tempfile.TemporaryDirectory(prefix="cardstack-demo-") if show else None
+    port = int(os.environ.get("CARDDOCKET_PORT") or (4842 if show else 4840))
+    folder = tempfile.TemporaryDirectory(prefix="carddocket-demo-") if show else None
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", port), handler(None))
     except OSError:
-        sys.exit(f"Something is already running on port {port}. If it is Cardstack, open http://localhost:{port}\nTo use another port: CARDSTACK_PORT=4850 ./start")
+        sys.exit(f"Something is already running on port {port}. If it is CardDocket, open http://localhost:{port}\nTo use another port: CARDDOCKET_PORT=4850 ./start")
     app = App(folder.name if show else None, port)
     srv.RequestHandlerClass = handler(app)
-    print(f"Cardstack is running:  http://localhost:{port}\nPress Ctrl+C to stop.", flush=True)
+    print(f"CardDocket is running:  http://localhost:{port}\nPress Ctrl+C to stop.", flush=True)
     if not show:
         threading.Thread(target=app.keep_syncing, daemon=True).start()
     if "--tailscale" in args:

@@ -12,5 +12,5 @@ You need a few mails and one statement from that bank. **Work on them on your ow
 To see the text your bank's PDF gives, run this on your own computer:
 
 ```sh
-.venv/bin/python -c "import sys; sys.path.insert(0,'cardstack'); import statements; print('\n'.join(statements.pages('statement.pdf', 'its password')))"
+.venv/bin/python -c "import sys; sys.path.insert(0,'carddocket'); import statements; print('\n'.join(statements.pages('statement.pdf', 'its password')))"
 ```

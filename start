@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cardstack. The first run sets itself up in .venv, inside this folder; nothing else on your computer changes.
+# CardDocket. The first run sets itself up in .venv, inside this folder; nothing else on your computer changes.
 #   ./start              run it          ./start demo       look around with made-up cards
 #   ./start install      start at login  ./start uninstall  undo that
 #   ./start test         run the tests   --tailscale        also open it to your own devices on Tailscale
@@ -16,7 +16,7 @@ if [ ! -x "$PY" ] || [ "$(cat .venv/ready 2>/dev/null)" != "$WANT" ]; then
       if command -v $P >/dev/null 2>&1 && $P -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then FOUND=$P; break; fi
     done
     if [ -z "$FOUND" ]; then
-      echo "Cardstack needs Python 3.10 or newer. The easiest way is uv, which brings its own Python:"
+      echo "CardDocket needs Python 3.10 or newer. The easiest way is uv, which brings its own Python:"
       echo "  curl -LsSf https://astral.sh/uv/install.sh | sh"
       echo "Then open a new terminal and run ./start again."
       exit 1
@@ -31,9 +31,9 @@ if [ ! -x "$PY" ] || [ "$(cat .venv/ready 2>/dev/null)" != "$WANT" ]; then
   printf %s "$WANT" > .venv/ready
 fi
 case "$1" in
-  install|uninstall) exec "$PY" -B cardstack/autostart.py "$@" ;;
+  install|uninstall) exec "$PY" -B carddocket/autostart.py "$@" ;;
   test) "$PY" -c 'import pypdf' 2>/dev/null || { command -v uv >/dev/null 2>&1 && uv pip install -q --python "$PY" -r tests/requirements.txt || "$PY" -m pip install -q -r tests/requirements.txt; } || exit 1
         exec "$PY" -B -W ignore -m unittest discover -s tests ;;
   help|-h|--help) sed -n '2,5s/^# *//p' "$0" ;;
-  *) exec "$PY" -B cardstack/server.py "$@" ;;
+  *) exec "$PY" -B carddocket/server.py "$@" ;;
 esac

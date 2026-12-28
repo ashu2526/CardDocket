@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/img/banner.svg" alt="Cardstack" width="100%"></p>
+<p align="center"><img src="docs/img/banner.svg" alt="CardDocket" width="100%"></p>
 
-**All your credit cards in one place, on your own computer.** Cardstack reads the bills and spends your banks already mail you, shows them properly, and helps you pay each bill from your own UPI app. Nobody else gets your mailbox, and there is no account to make.
+**All your credit cards in one place, on your own computer.** CardDocket reads the bills and spends your banks already mail you, shows them properly, and helps you pay each bill from your own UPI app. Nobody else gets your mailbox, and there is no account to make.
 
 <p align="center">
   <img src="docs/img/home.png" alt="A card with its bill, due date and pay button" width="32%">
@@ -14,8 +14,8 @@
 Look around with made-up cards first. Nothing gets connected.
 
 ```sh
-git clone https://github.com/kartikpuri95/cardstack.git
-cd cardstack
+git clone https://github.com/kartikpuri95/carddocket.git
+cd carddocket
 ./start demo
 ```
 
@@ -27,7 +27,7 @@ It runs on macOS and Linux. On Windows, use [WSL](https://learn.microsoft.com/wi
 ./start
 ```
 
-Your browser opens and takes you through two steps. Everything you type is kept on your own computer. None of it is sent to us, because there is no "us": Cardstack has no server.
+Your browser opens and takes you through two steps. Everything you type is kept on your own computer. None of it is sent to us, because there is no "us": CardDocket has no server.
 
 ### Step 1: connect your Gmail
 
@@ -41,11 +41,11 @@ There are two ways. Both work the same afterwards, so pick the one you are comfo
 | Lasts | until you delete it or change your Google password | 7 days while your Google project is in Testing, longer once you publish it |
 | Good for | getting started quickly | giving the least access |
 
-**Option A: app password.** This is a 16-letter password that Google makes for one app, so you never type your real Google password into Cardstack.
+**Option A: app password.** This is a 16-letter password that Google makes for one app, so you never type your real Google password into CardDocket.
 
 1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv), if it is off.
-2. Open [Google app passwords](https://myaccount.google.com/apppasswords), type `Cardstack` as the name, and press **Create**.
-3. Paste your Gmail address and the 16 letters into Cardstack, and press **Connect Gmail**.
+2. Open [Google app passwords](https://myaccount.google.com/apppasswords), type `CardDocket` as the name, and press **Create**.
+3. Paste your Gmail address and the 16 letters into CardDocket, and press **Connect Gmail**.
 
 **Option B: Google sign-in, read-only.** You make a small Google project of your own, so the permission is only between you and Google.
 
@@ -53,18 +53,18 @@ There are two ways. Both work the same afterwards, so pick the one you are comfo
 2. Turn on the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) for it.
 3. Set up the [sign-in screen](https://console.cloud.google.com/auth/overview) as **External**, and add your Gmail address as a test user under [Audience](https://console.cloud.google.com/auth/audience).
 4. Under [Clients](https://console.cloud.google.com/auth/clients), create a **Desktop app** client and download its JSON file.
-5. In Cardstack, choose **Use read-only Google sign-in instead**, paste what is in that file, and sign in.
+5. In CardDocket, choose **Use read-only Google sign-in instead**, paste what is in that file, and sign in.
 
 The [Gmail guide](docs/gmail.md) explains each step, the warning Google shows, and the 7 days.
 
 ### Step 2: open your statements
 
-Type your name and birth date. Banks lock each statement PDF with these, and Cardstack uses them to find the right passwords. Your birth date is not saved. The passwords that worked are, on your computer.
+Type your name and birth date. Banks lock each statement PDF with these, and CardDocket uses them to find the right passwords. Your birth date is not saved. The passwords that worked are, on your computer.
 
 > [!IMPORTANT]
-> **It all stays on your computer, so keeping it safe is your responsibility.** Your Gmail key, statement passwords, bills and UPI IDs are saved in `~/.cardstack` and are not encrypted by Cardstack. Use a computer only you use, with a login password and disk encryption on. Do not share or upload that folder, the 16 letters or the JSON file, not even in an issue here.
+> **It all stays on your computer, so keeping it safe is your responsibility.** Your Gmail key, statement passwords, bills and UPI IDs are saved in `~/.carddocket` and are not encrypted by CardDocket. Use a computer only you use, with a login password and disk encryption on. Do not share or upload that folder, the 16 letters or the JSON file, not even in an issue here.
 
-The first read covers about a year of statements and can take a few minutes. After that, Cardstack looks for new mail every 15 minutes while it is running.
+The first read covers about a year of statements and can take a few minutes. After that, CardDocket looks for new mail every 15 minutes while it is running.
 
 To have it start by itself when you log in:
 
@@ -77,10 +77,10 @@ To have it start by itself when you log in:
 Using Claude Code, Codex or another coding agent on your computer? Paste this:
 
 ```text
-Set up Cardstack for me from https://github.com/kartikpuri95/cardstack. Read its AGENTS.md first and follow it.
+Set up CardDocket for me from https://github.com/kartikpuri95/carddocket. Read its AGENTS.md first and follow it.
 ```
 
-It installs and starts Cardstack, then guides you through connecting Gmail. The rules in [AGENTS.md](AGENTS.md) tell it to stay away from your passwords and bills, but they are instructions, not a lock. **Type your passwords, birth date and card details only into the Cardstack page, never into the chat.** What an agent sees may be sent to its AI provider.
+It installs and starts CardDocket, then guides you through connecting Gmail. The rules in [AGENTS.md](AGENTS.md) tell it to stay away from your passwords and bills, but they are instructions, not a lock. **Type your passwords, birth date and card details only into the CardDocket page, never into the chat.** What an agent sees may be sent to its AI provider.
 
 ## Which banks work
 
@@ -91,11 +91,11 @@ It installs and starts Cardstack, then guides you through connecting Gmail. The 
 | Axis | yes | no | no | your mobile number and last 4 digits | not yet, it follows [Axis's own page](https://www.axis.bank.in/blogs/credit-card/how-to-pay-your-loan-emi-and-credit-card-dues-using-upi) |
 | HDFC | yes | yes | no | full card number | **not yet, and HDFC has not published it** |
 
-The readers were written against real statements from a handful of cards. Yours may look different. Every bill is checked: the lines must add up to the total the bank printed, and Cardstack tells you when they do not. If a statement is not read, [open an issue](https://github.com/kartikpuri95/cardstack/issues) without attaching the statement. [Adding a bank](docs/add-a-bank.md) takes one pattern for its mails and one for its PDF.
+The readers were written against real statements from a handful of cards. Yours may look different. Every bill is checked: the lines must add up to the total the bank printed, and CardDocket tells you when they do not. If a statement is not read, [open an issue](https://github.com/kartikpuri95/carddocket/issues) without attaching the statement. [Adding a bank](docs/add-a-bank.md) takes one pattern for its mails and one for its PDF.
 
 ## Paying a bill
 
-Cardstack never moves money. It fills in a UPI payment, and you approve it in your own UPI app.
+CardDocket never moves money. It fills in a UPI payment, and you approve it in your own UPI app.
 
 1. Press **Pay this bill** and choose the full amount or another amount.
 2. The first time, type your mobile number or the card number. Your bank uses it as the card's UPI ID.
@@ -105,30 +105,30 @@ Cardstack never moves money. It fills in a UPI payment, and you approve it in yo
 > [!IMPORTANT]
 > Pay ₹1 to each card first, using **Other amount**, and look for it in your bank's app. Pay the full bill only after it arrives. If the UPI app shows a name you do not expect, stop.
 
-ICICI and IDFC FIRST mail you when a payment lands, and Cardstack marks it as confirmed. HDFC and Axis send no such mail, so you tell Cardstack yourself. Bills paid in CRED are picked up from its receipts.
+ICICI and IDFC FIRST mail you when a payment lands, and CardDocket marks it as confirmed. HDFC and Axis send no such mail, so you tell CardDocket yourself. Bills paid in CRED are picked up from its receipts.
 
 ## On your phone
 
-Cardstack only listens on your own computer. To open it on your phone too, put both on [Tailscale](https://tailscale.com), a free private network, and run:
+CardDocket only listens on your own computer. To open it on your phone too, put both on [Tailscale](https://tailscale.com), a free private network, and run:
 
 ```sh
 ./start --tailscale
 ```
 
-It prints the address to open. There is no login page, so everyone on your Tailscale network can see your cards. Do not use this on a shared one, and never put Cardstack on the open internet.
+It prints the address to open. There is no login page, so everyone on your Tailscale network can see your cards. Do not use this on a shared one, and never put CardDocket on the open internet.
 
 ## What happens to your data
 
 **It stays on your computer, and looking after it is up to you.**
 
-- Everything stays in one folder, `~/.cardstack`, that only your user account can read. There is no server of ours, no analytics and no account.
-- Cardstack connects to Google to read mail, and to nothing else.
+- Everything stays in one folder, `~/.carddocket`, that only your user account can read. There is no server of ours, no analytics and no account.
+- CardDocket connects to Google to read mail, and to nothing else.
 - It searches only for card mail from these banks and for CRED payment receipts. It opens your mailbox in read-only mode and never sends, changes or deletes mail.
 - A mail counts only when Google confirms that the bank's own domain signed it, so a forged mail cannot add a spend or a payment.
 - Your Gmail key is stored unencrypted in that folder, along with your statement passwords and UPI IDs. Anyone who can open the folder can use them.
-- You can cut off access at any time: delete the [app password](https://myaccount.google.com/apppasswords), or remove Cardstack from your [Google connections](https://myaccount.google.com/connections).
+- You can cut off access at any time: delete the [app password](https://myaccount.google.com/apppasswords), or remove CardDocket from your [Google connections](https://myaccount.google.com/connections).
 
-To remove everything, run `./start uninstall`, delete `~/.cardstack` and this folder, and cut off its access at Google as above.
+To remove everything, run `./start uninstall`, delete `~/.carddocket` and this folder, and cut off its access at Google as above.
 
 ## When something does not work
 
@@ -141,8 +141,8 @@ To remove everything, run `./start uninstall`, delete `~/.cardstack` and this fo
 | A bill you already paid still shows as due | Open the card and press **Already paid**. |
 | An old card that was replaced | **Edit card**, then **Remove card**. Its history is kept. |
 | The UPI app refuses to open from the page | Use **Copy UPI ID**, then **Pay to UPI ID** in your UPI app. |
-| Your phone cannot open the Tailscale address | Check that Tailscale is on, on both devices. On a Mac with the firewall on, allow Cardstack's Python under **System Settings > Network > Firewall > Options**. `./start --tailscale` prints which file to add. |
-| "Something is already running on port 4840" | It may be Cardstack itself: open http://localhost:4840. To use another port: `CARDSTACK_PORT=4850 ./start` |
+| Your phone cannot open the Tailscale address | Check that Tailscale is on, on both devices. On a Mac with the firewall on, allow CardDocket's Python under **System Settings > Network > Firewall > Options**. `./start --tailscale` prints which file to add. |
+| "Something is already running on port 4840" | It may be CardDocket itself: open http://localhost:4840. To use another port: `CARDDOCKET_PORT=4850 ./start` |
 
 ## For developers
 
@@ -154,4 +154,4 @@ The tests run the whole setup against a pretend Gmail with made-up mails and loc
 
 ## Please note
 
-Cardstack is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: check amounts and due dates against your bank before you rely on them, and you are responsible for your data, your Google access and the payments you make. [MIT licence](LICENSE).
+CardDocket is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: check amounts and due dates against your bank before you rely on them, and you are responsible for your data, your Google access and the payments you make. [MIT licence](LICENSE).

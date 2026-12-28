@@ -68,7 +68,7 @@ class Imap:
         try:
             ok, data = self.c.uid(*a)
         except (OSError, imaplib.IMAP4.error):
-            raise MailError("The connection to Gmail dropped. Cardstack will try again.")
+            raise MailError("The connection to Gmail dropped. CardDocket will try again.")
         if ok != "OK":
             raise MailError("Gmail did not answer a search")
         return data
@@ -122,7 +122,7 @@ def http(url, data=None, bearer=None):
         if e.code == 429 or "rateLimitExceeded" in body:
             raise RateLimit("Google asked us to slow down. Try again in a minute.")
         if e.code == 401 or "invalid_grant" in body:
-            raise SignedOut("Google signed Cardstack out. Connect Gmail again.")
+            raise SignedOut("Google signed CardDocket out. Connect Gmail again.")
         raise MailError(f"Google answered {e.code}. If this repeats, connect Gmail again.")
     except (socket.timeout, urllib.error.URLError, OSError):
         raise MailError("Could not reach Google. Check your internet connection.")
@@ -143,7 +143,7 @@ class Google:
                 return http(url, bearer=self.token)
             except RateLimit:
                 self.next = time.time() + 12
-        raise RateLimit("Google kept asking us to slow down. Cardstack will try again.")
+        raise RateLimit("Google kept asking us to slow down. CardDocket will try again.")
 
     def ids(self, query):
         out, page = [], None

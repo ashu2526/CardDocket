@@ -1,5 +1,5 @@
 import datetime as dt, os, sys, tempfile, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cardstack"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "carddocket"))
 import alerts
 from store import Store
 

@@ -2,7 +2,7 @@ import datetime as dt, http.client, json, os, sys, tempfile, threading, unittest
 from unittest import mock
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cardstack"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "carddocket"))
 import server
 from issuers import build_vpa, mask
 from store import Store, next_bill
@@ -143,7 +143,7 @@ class Http(unittest.TestCase):
         return out
 
     def test_guards_and_flow(self):
-        X = dict(X_Cardstack="1")
+        X = dict(X_CardDocket="1")
         self.assertEqual(self.call("GET", "/")[0], 200)
         self.assertEqual(self.call("GET", "/", Host="evil.com")[0], 421)
         self.assertEqual(self.call("GET", "/api/state", Host="evil.com")[0], 421)

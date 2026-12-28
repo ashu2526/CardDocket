@@ -1,11 +1,11 @@
-"""Start Cardstack by itself when you log in.   ./start install [--tailscale]   and   ./start uninstall"""
+"""Start CardDocket by itself when you log in.   ./start install [--tailscale]   and   ./start uninstall"""
 import os, subprocess, sys
 from xml.sax.saxutils import escape
 import settings
 
-HERE, LABEL = os.path.dirname(os.path.abspath(__file__)), "app.cardstack"
+HERE, LABEL = os.path.dirname(os.path.abspath(__file__)), "app.carddocket"
 PLIST = os.path.expanduser(f"~/Library/LaunchAgents/{LABEL}.plist")
-UNIT = os.path.expanduser("~/.config/systemd/user/cardstack.service")
+UNIT = os.path.expanduser("~/.config/systemd/user/carddocket.service")
 
 
 def quiet(*cmd):
@@ -18,7 +18,7 @@ def command(args):
 
 def plist(args):
     log = escape(settings.path("log.txt"))
-    env = "".join(f"<key>{k}</key><string>{escape(os.environ[k])}</string>" for k in ("CARDSTACK_DATA", "CARDSTACK_PORT") if os.environ.get(k))
+    env = "".join(f"<key>{k}</key><string>{escape(os.environ[k])}</string>" for k in ("CARDDOCKET_DATA", "CARDDOCKET_PORT") if os.environ.get(k))
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -32,9 +32,9 @@ def plist(args):
 
 
 def unit(args):
-    env = "".join(f'Environment="{k}={os.environ[k]}"\n' for k in ("CARDSTACK_DATA", "CARDSTACK_PORT") if os.environ.get(k))
+    env = "".join(f'Environment="{k}={os.environ[k]}"\n' for k in ("CARDDOCKET_DATA", "CARDDOCKET_PORT") if os.environ.get(k))
     run = " ".join('"' + c.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%").replace("$", "$$") + '"' for c in command(args))
-    return f"[Unit]\nDescription=Cardstack\nAfter=network-online.target\n\n[Service]\n{env}ExecStart={run}\nRestart=on-failure\nUMask=0077\n\n[Install]\nWantedBy=default.target\n"
+    return f"[Unit]\nDescription=CardDocket\nAfter=network-online.target\n\n[Service]\n{env}ExecStart={run}\nRestart=on-failure\nUMask=0077\n\n[Install]\nWantedBy=default.target\n"
 
 
 def write(path, text):
@@ -47,14 +47,14 @@ def install(args):
     if sys.platform == "darwin":
         home = os.path.expanduser("~")
         if HERE.startswith(("/Volumes/", *(f"{home}/{d}/" for d in ("Desktop", "Documents", "Downloads")))):
-            sys.exit("macOS does not let background apps read this folder. Move cardstack to your home folder, for example ~/cardstack, and run this again.")
+            sys.exit("macOS does not let background apps read this folder. Move carddocket to your home folder, for example ~/carddocket, and run this again.")
         write(PLIST, plist(args))
         quiet("launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}")
         ok = quiet("launchctl", "bootstrap", f"gui/{os.getuid()}", PLIST) or quiet("launchctl", "bootstrap", f"gui/{os.getuid()}", PLIST)
     else:
         write(UNIT, unit(args))
-        ok = quiet("systemctl", "--user", "daemon-reload") and quiet("systemctl", "--user", "enable", "--now", "cardstack.service")
-    print("Cardstack now starts when you log in:  http://localhost:%s" % (os.environ.get("CARDSTACK_PORT") or 4840) if ok else "Your system did not accept it. Cardstack still works with ./start")
+        ok = quiet("systemctl", "--user", "daemon-reload") and quiet("systemctl", "--user", "enable", "--now", "carddocket.service")
+    print("CardDocket now starts when you log in:  http://localhost:%s" % (os.environ.get("CARDDOCKET_PORT") or 4840) if ok else "Your system did not accept it. CardDocket still works with ./start")
     return 0 if ok else 1
 
 
@@ -63,11 +63,11 @@ def uninstall():
         quiet("launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}")
         path = PLIST
     else:
-        quiet("systemctl", "--user", "disable", "--now", "cardstack.service")
+        quiet("systemctl", "--user", "disable", "--now", "carddocket.service")
         path = UNIT
     if os.path.exists(path):
         os.remove(path)
-    print(f"Cardstack no longer starts by itself. Your data is still in {settings.DATA}")
+    print(f"CardDocket no longer starts by itself. Your data is still in {settings.DATA}")
     return 0
 
 

@@ -1,7 +1,7 @@
 """A pretend Gmail (IMAP) with made-up bank mail and locked statement PDFs, so the whole path can be tested without anyone's mail."""
 import datetime as dt, email.message, email.utils, io, os, re, socketserver, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "cardstack"))
+sys.path.insert(0, os.path.join(ROOT, "carddocket"))
 USER, PASSWORD = "someone@gmail.com", "abcdabcdabcdabcd"
 TODAY = dt.date.today()
 
@@ -131,7 +131,7 @@ class Gmail(socketserver.ThreadingTCPServer):
 
 if __name__ == "__main__":   # python tests/fake.py PORT   the real app against this pretend mailbox, to click through the setup
     import tempfile
-    os.environ["CARDSTACK_DATA"], os.environ["CARDSTACK_PORT"] = tempfile.mkdtemp(prefix="cardstack-try-"), sys.argv[1]
+    os.environ["CARDDOCKET_DATA"], os.environ["CARDDOCKET_PORT"] = tempfile.mkdtemp(prefix="carddocket-try-"), sys.argv[1]
     import mail as real, server
     g = Gmail(slow=.4)
     real.server = g.connect

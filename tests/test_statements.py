@@ -1,6 +1,6 @@
 """Reading statements. All of them are made up."""
 import os, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cardstack"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "carddocket"))
 import statements as st
 
 HDFC = """Credit Card No. 111111XXXXXX1111

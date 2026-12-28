@@ -1,7 +1,7 @@
 """Where everything private lives: one folder that only you can read. Nothing is ever written next to the code."""
 import json, os, threading
 
-DATA = os.path.expanduser(os.environ.get("CARDSTACK_DATA") or "~/.cardstack")
+DATA = os.path.expanduser(os.environ.get("CARDDOCKET_DATA") or "~/.carddocket")
 LOCK = threading.Lock()
 
 
