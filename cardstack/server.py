@@ -263,6 +263,8 @@ def on_tailnet(app):
                 app.name = socket.gethostname().split(".")[0].lower()
                 app.hosts.add(ip)
                 print(f"On your phone, with Tailscale on:  http://{app.name}:{app.port}  or  http://{ip}:{app.port}", flush=True)
+                if sys.platform == "darwin":
+                    print(f"If your phone cannot open it, allow this app in System Settings > Network > Firewall > Options:\n  {os.path.realpath(sys.executable)}", flush=True)
                 threading.Thread(target=srv.serve_forever, daemon=True).start()
                 while tailnet() == ip:
                     time.sleep(30)

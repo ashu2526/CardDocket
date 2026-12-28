@@ -4,7 +4,9 @@ import alerts, mail, pdfs, settings, statements
 from store import Store
 
 VERSION = 1   # raise this when the statement reader learns something new, and unread statements are tried again
-STATEMENTS = ('from:{cc.statements@axis.bank.in credit_cards@icici.bank.in emailstatements.cards@hdfcbank.bank.in statement@idfcfirst.bank.in} '
+# The banks moved their mail to .bank.in addresses between December 2025 and April 2026. Both are needed for a year of bills.
+STATEMENTS = ('from:{cc.statements@axis.bank.in cc.statements@axisbank.com credit_cards@icici.bank.in credit_cards@icicibank.com '
+              'emailstatements.cards@hdfcbank.bank.in emailstatements.cards@hdfcbank.net statement@idfcfirst.bank.in statement@idfcfirstbank.com} '
               'has:attachment filename:pdf')
 FIRST = dict(alerts=60, statements=400)   # days to look back the first time
 

@@ -94,6 +94,12 @@ class Setup(unittest.TestCase):
 
 
 class Small(unittest.TestCase):
+    def test_asks_for_old_and_new_bank_addresses(self):
+        import sync
+        for old, new in (("axisbank.com", "axis.bank.in"), ("icicibank.com", "icici.bank.in"), ("hdfcbank.net", "hdfcbank.bank.in"), ("idfcfirstbank.com", "idfcfirst.bank.in")):
+            self.assertIn("@" + old, sync.STATEMENTS)
+            self.assertIn("@" + new, sync.STATEMENTS)
+
     def test_only_signed_bank_mail(self):
         f = lambda v: mail.sender([("From", "x"), ("Authentication-Results", v), ("Authentication-Results", "mx.google.com; dkim=pass header.i=@axis.bank.in")])
         self.assertEqual(f("mx.google.com; dkim=pass header.i=@icici.bank.in header.s=a"), "icici")

@@ -96,6 +96,7 @@ To remove everything, run `./start uninstall`, delete `~/.cardstack` and this fo
 | A bill you already paid still shows as due | Open the card and press **Already paid**. |
 | An old card that was replaced | **Edit card**, then **Remove card**. Its history is kept. |
 | The UPI app refuses to open from the page | Use **Copy UPI ID**, then **Pay to UPI ID** in your UPI app. |
+| Your phone cannot open the Tailscale address | Check that Tailscale is on, on both devices. On a Mac with the firewall on, allow Cardstack's Python under **System Settings > Network > Firewall > Options**. `./start --tailscale` prints which file to add. |
 | "Something is already running on port 4840" | It may be Cardstack itself: open http://localhost:4840. To use another port: `CARDSTACK_PORT=4850 ./start` |
 
 ## For developers
@@ -104,7 +105,7 @@ To remove everything, run `./start uninstall`, delete `~/.cardstack` and this fo
 ./start test
 ```
 
-The tests run the whole setup against a pretend Gmail with made-up mails and locked PDFs. The app is plain Python, SQLite and one HTML file. See [how it works](docs/how-it-works.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+The tests run the whole setup against a pretend Gmail with made-up mails and locked PDFs. The app is plain Python, SQLite and one HTML file. See [how it works](docs/how-it-works.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The landing page is in `site/`; run `.venv/bin/python site/build.py` after changing the app, so its demo stays the same as the app.
 
 ## Please note
 
