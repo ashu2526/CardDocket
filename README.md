@@ -72,6 +72,16 @@ To have it start by itself when you log in:
 ./start install      # and ./start uninstall to undo
 ```
 
+## Or let your coding agent do it
+
+Using Claude Code, Codex or another coding agent on your computer? Paste this:
+
+```text
+Set up Cardstack for me from https://github.com/kartikpuri95/cardstack. Read its AGENTS.md first and follow it.
+```
+
+It installs and starts Cardstack, then guides you through connecting Gmail. The rules in [AGENTS.md](AGENTS.md) tell it to stay away from your passwords and bills, but they are instructions, not a lock. **Type your passwords, birth date and card details only into the Cardstack page, never into the chat.** What an agent sees may be sent to its AI provider.
+
 ## Which banks work
 
 | Bank | Bills and statements | Spends from mail alerts | Bank mails you when a payment arrives | How the UPI ID is made | UPI ID checked with a real payment |
