@@ -94,12 +94,31 @@ class T(unittest.TestCase):
             self.assertEqual(len(s.bill(c["bills"][0]["id"])["inside"]), 3)
             with self.assertRaises(ValueError):
                 s.bill(99)
+            for wrong in (99, 64001, "640", True):
+                with self.assertRaises(ValueError):
+                    s.paid_elsewhere(c["id"], wrong)
+            left = s.state()["cards"][0]["statement"]["left"]
+            s.paid_elsewhere(c["id"], 100)   # a part of the bill, paid in another app
+            self.assertEqual(s.state()["cards"][0]["statement"]["left"], left - 100)
             s.paid_elsewhere(c["id"])
             self.assertEqual(s.state()["cards"][0]["statement"]["left"], 0)
             with self.assertRaises(ValueError):
                 s.paid_elsewhere(c["id"])
             s.db.close()
 
+
+    def test_hdfc_is_paid_in_another_app(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = Store(os.path.join(d, "t.db"))
+            c = s.add_card("hdfc", "HDFC Example", "1111")
+            s.set_statement(c, 50000, None)
+            x, = s.state()["cards"]
+            self.assertEqual((x["vpa"], x["needs"]), ("", None))
+            with self.assertRaises(ValueError):   # no UPI link is ever made up
+                s.start(c, 50000)
+            with self.assertRaises(ValueError):
+                s.add_card("hdfc", "HDFC Example", "11")
+            s.db.close()
 
     def test_spend_on_closing_day_after_the_bill(self):
         with tempfile.TemporaryDirectory() as d:

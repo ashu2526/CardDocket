@@ -23,8 +23,8 @@ class Vpa(unittest.TestCase):
                 build_vpa(*a)
 
     def test_hdfc_and_one_number_for_all(self):
-        self.assertEqual(build_vpa("hdfc", "1111", number=PAN), f"cc.{PAN}@hdfcbank")
-        self.assertEqual(build_vpa("hdfc", "5904", number="30569309025904"), "cc.30569309025904@hdfcbank")
+        with self.assertRaisesRegex(ValueError, "no known UPI ID"):   # never build one HDFC has not published
+            build_vpa("hdfc", "1111", number=PAN)
         self.assertEqual(build_vpa("hdfc", "1111", vpa="made.up@example"), "made.up@example")
         with self.assertRaises(ValueError):
             build_vpa("idfc", "5904", number="30569309025904")
@@ -164,8 +164,8 @@ class Http(unittest.TestCase):
             cards = app.get("/api/state")["cards"]
             self.assertEqual((len(cards), {c["gap"] for c in cards}), (5, {0}))
             for c in cards:
-                self.assertTrue(c["vpa"].endswith("@example"))
-                if c["statement"]["left"]:
+                self.assertTrue(c["vpa"].endswith("@example") if c["needs"] else c["vpa"] == "")
+                if c["statement"]["left"] and c["needs"]:
                     r = app.post(f"/api/cards/{c['id']}/pay", dict(amount=100))
                     self.assertEqual((r["link"], r["qr"], app.post(f"/api/payments/{r['id']}/again", {})["link"]), (None, None, None))
             with self.assertRaises(ValueError):

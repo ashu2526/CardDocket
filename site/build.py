@@ -22,7 +22,7 @@ if(p=='/api/group'){const all=[...D.activity.rows,...S.cards.flatMap(c=>[...c.in
 const m=p.match(/^\\/api\\/(cards|payments)\\/(\\d+)\\/(\\w+)$/);if(!m)no('Install CardDocket to do this with your own cards');const c=S.cards.find(c=>m[1]=='cards'?c.id==m[2]:c.payments.some(x=>x.id==m[2])),s=c?.statement;
 if(m[3]=='pay'){if(!(b.amount>=100&&b.amount<=s.left))no(`Enter an amount from \\u20b91 to \\u20b9${(s.left/100).toLocaleString('en-IN')}`);const x={id:++next,kind:'bill',amount:b.amount,status:'started',at:today()};c.payments.unshift(x);c.pending=x;return{id:x.id,link:null,qr:null,vpa:c.vpa,amount:x.amount}}
 if(m[3]=='finish'){const x=c.payments.find(x=>x.id==m[2]);x.status=b.status;c.pending=null;if(b.status=='paid')s.left-=x.amount;return{}}
-if(m[3]=='elsewhere'){c.payments.unshift({id:++next,kind:'elsewhere',amount:s.left,status:'paid',at:today()});s.left=0;return{}}
+if(m[3]=='elsewhere'){c.payments.unshift({id:++next,kind:'elsewhere',amount:b.amount||s.left,status:'paid',at:today()});s.left-=b.amount||s.left;return{}}
 if(m[3]=='rename'){c.label=b.label;return{}}if(m[3]=='remove'){S.cards=S.cards.filter(x=>x!=c);return{}}no('Install CardDocket to do this with your own cards')}
 window.fetch=async(p,o)=>{let ok=true,j;try{j=JSON.parse(JSON.stringify(go(p,o&&o.body?JSON.parse(o.body):null)))}catch(e){ok=false;j={error:e.message}}return{ok,json:async()=>j}}})();
 </script>

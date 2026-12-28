@@ -2,7 +2,7 @@
 import re
 
 # mails: the bank mails you when a payment reaches the card (HDFC and Axis do not).
-# source: "bank" = published by the bank, "reported" = third parties only, so the app asks for a Rs 1 payment first.
+# needs: what the UPI ID is made of. None = we know of no UPI ID the bank has published for cards, so the bill is paid in another app.
 ISSUERS = {
     "axis": dict(name="Axis Bank", needs="mobile", source="bank",
                  domains=["axisbank.com", "axis.bank.in", "axisbankmail.bank.in"]),
@@ -10,7 +10,7 @@ ISSUERS = {
                   domains=["icicibank.com", "icici.bank.in"]),
     "idfc": dict(name="IDFC FIRST", needs="number", source="bank", mails=True,
                  domains=["idfcfirstbank.com", "idfcfirst.bank.in"]),
-    "hdfc": dict(name="HDFC Bank", needs="number", source="reported",
+    "hdfc": dict(name="HDFC Bank", needs=None, source=None,
                  domains=["hdfcbank.net", "hdfcbank.com", "hdfcbank.bank.in", "hdfc.bank.in"]),
 }
 VPA = re.compile(r"[A-Za-z0-9._-]{2,100}@[A-Za-z][A-Za-z0-9.-]{1,40}")
@@ -35,16 +35,18 @@ def build_vpa(issuer, last4, mobile="", number="", vpa=""):
             raise ValueError("That UPI ID does not look right")
         return vpa
     need = ISSUERS[issuer]["needs"]
+    if not need:
+        raise ValueError(f"{ISSUERS[issuer]['name']} has no known UPI ID for cards. Pay the bill in its own app.")
     if need == "mobile":
         if not re.fullmatch(r"[6-9][0-9]{9}", mobile):
             raise ValueError("Mobile must be the 10 digits registered with the card")
         return (f"cc.91{mobile}{last4}@axisbank" if issuer == "axis" else f"ccpay.{mobile}{last4}@icici")
     number = re.sub(r"[ -]", "", number)
-    if not re.fullmatch(r"[0-9]{16}" if issuer == "idfc" else r"[0-9]{14}|[0-9]{16}", number) or not luhn(number):   # Diners cards have 14
+    if not re.fullmatch(r"[0-9]{16}", number) or not luhn(number):
         raise ValueError("Card number is not valid; check for a typo")
     if number[-4:] != last4:
         raise ValueError("Card number does not end in those last 4 digits")
-    return f"{number}.cc@idfcbank" if issuer == "idfc" else f"cc.{number}@hdfcbank"
+    return f"{number}.cc@idfcbank"
 
 
 def mask(vpa):

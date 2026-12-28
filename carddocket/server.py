@@ -172,7 +172,7 @@ class App:
             elif what == ("payments", "again"):
                 return self.link(s.again(i))
             elif what == ("cards", "elsewhere"):
-                s.paid_elsewhere(i)
+                s.paid_elsewhere(i, b.get("amount"))
             elif what == ("cards", "rename"):
                 s.rename(i, str(b.get("label") or ""))
             elif what == ("cards", "remove"):

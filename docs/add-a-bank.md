@@ -14,3 +14,16 @@ To see the text your bank's PDF gives, run this on your own computer:
 ```sh
 .venv/bin/python -c "import sys; sys.path.insert(0,'carddocket'); import statements; print('\n'.join(statements.pages('statement.pdf', 'its password')))"
 ```
+
+## UPI IDs of other banks
+
+CardDocket cannot read these banks' mails yet. If you add one, this is what we know about paying its cards. Check the bank's own page again before you use it: one wrong character can make a payment fail or go to someone else.
+
+| Bank | UPI ID | Where it comes from |
+|---|---|---|
+| AU Small Finance Bank | `AUCC.<mobile><last 4>@AUBANK`, with the dot | [AU's own page](https://www.au.bank.in/credit-cards-bill-payment) |
+| American Express | `AEBC<15-digit card number>@SC` | [Amex's own page](https://www.americanexpress.com/in/customer-service/payments-statements-and-balance/making-a-payment.html) |
+| SBI Card, Yes Bank | forms are passed around online | not confirmed, so do not use them |
+| Kotak, IndusInd, RBL, Standard Chartered, HSBC, Bank of Baroda, OneCard | reported to have none | not confirmed |
+
+If a bank has none, set `needs=None` in `issuers.py`. The app then asks people to pay in the bank's own app, as it does for HDFC. The text on that screen names HDFC's apps, so change it for your bank.

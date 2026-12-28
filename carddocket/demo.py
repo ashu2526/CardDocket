@@ -18,7 +18,7 @@ def fill(s):
     R = random.Random(27)
     day = lambda n: (dt.date.today() + dt.timedelta(n)).isoformat()
     for product, issuer, last4, due, inside, since in CARDS:
-        c = s.add_card(issuer, product, last4, vpa=f"card.{last4}@example")
+        c = s.add_card(issuer, product, last4, vpa="" if issuer == "hdfc" else f"card.{last4}@example")
         s.db.execute("update cards set product=?, verified_at=? where id=?", (product, day(-30), c))
         before = None
         for m in range(5, -1, -1):

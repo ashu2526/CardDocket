@@ -88,7 +88,10 @@ class Store:
         return c
 
     def add_card(self, issuer, label, last4, mobile="", number="", vpa=""):
-        v = build_vpa(issuer, last4, mobile, number, vpa)
+        if issuer in ISSUERS and not ISSUERS[issuer]["needs"] and not vpa and re.fullmatch("[0-9]{4}", last4):
+            v = ""   # a card that is paid in its bank's own app
+        else:
+            v = build_vpa(issuer, last4, mobile, number, vpa)
         try:
             return self.db.execute("insert into cards(issuer,label,last4,vpa) values(?,?,?,?)",
                                    (issuer, label or ISSUERS[issuer]["name"], last4, v)).lastrowid
@@ -310,14 +313,17 @@ class Store:
         if not self.db.execute("update payments set status=? where id=? and status='started'", (status, pid)).rowcount:
             raise ValueError("That payment is already settled")
 
-    def paid_elsewhere(self, cid):
+    def paid_elsewhere(self, cid, amount=None):
         """Paid in another app, and the bank sent no mail about it (HDFC and Axis never do)."""
         c, s = self.card(cid), self.statement(cid)
         if self.one("select 1 from payments where card_id=? and status='started'", cid):
             raise ValueError("Say whether the last payment went through first")
         if not s or not self.left(s):
             raise ValueError("Nothing is due on this card")
-        self.db.execute("insert into payments(card_id,statement_id,kind,amount,vpa,at,status) values(?,?,'elsewhere',?,'',?,'paid')", (cid, s["id"], self.left(s), now()))
+        amount = self.left(s) if amount is None else amount
+        if type(amount) is not int or not 100 <= amount <= self.left(s):
+            raise ValueError(f"Enter an amount from \u20b91 to \u20b9{self.left(s) / 100:,.2f}")
+        self.db.execute("insert into payments(card_id,statement_id,kind,amount,vpa,at,status) values(?,?,'elsewhere',?,'',?,'paid')", (cid, s["id"], amount, now()))
 
     def state(self):
         out = []
