@@ -89,7 +89,7 @@ It installs and starts CardDocket, then guides you through connecting Gmail. The
 | ICICI | yes | yes | yes | your mobile number and last 4 digits | yes |
 | IDFC FIRST | yes | yes | yes | full card number | yes |
 | Axis | yes | no | no | your mobile number and last 4 digits | not yet, it follows [Axis's own page](https://www.axis.bank.in/blogs/credit-card/how-to-pay-your-loan-emi-and-credit-card-dues-using-upi) |
-| HDFC | yes | yes | no | full card number | **not yet, and HDFC has not published it** |
+| HDFC | yes | yes | no | no official one that we know of | **no, [pay in an HDFC app instead](#hdfc-cards)** |
 
 The readers were written against real statements from a handful of cards. Yours may look different. Every bill is checked: the lines must add up to the total the bank printed, and CardDocket tells you when they do not. If a statement is not read, [open an issue](https://github.com/kartikpuri95/carddocket/issues) without attaching the statement. [Adding a bank](docs/add-a-bank.md) takes one pattern for its mails and one for its PDF.
 
@@ -104,6 +104,20 @@ CardDocket never moves money. It fills in a UPI payment, and you approve it in y
 
 > [!IMPORTANT]
 > Pay ₹1 to each card first, using **Other amount**, and look for it in your bank's app. Pay the full bill only after it arrives. If the UPI app shows a name you do not expect, stop.
+
+### HDFC cards
+
+CardDocket reads HDFC bills and spends like the others, but **do not count on paying them from here**. We know of no UPI ID that HDFC itself has published for paying a card. A form with the card number and `@hdfcbank` is passed around online, and people report that UPI apps refuse it. CardDocket can still fill it in, but we have never seen it work.
+
+Pay the bill this way instead:
+
+1. Look up the amount and due date in CardDocket.
+2. Pay in HDFC's own PayZapp or MyCards, or under credit card bills in the UPI app you use. Payments through other apps can take a few days to reach the card, so do not wait for the last day.
+3. Back in CardDocket, open the card and press **Already paid**. If you paid in CRED, its receipt does this for you.
+
+HDFC cards can also be paid by bank transfer. Take the account details only from HDFC's own website or app.
+
+### After you pay
 
 ICICI and IDFC FIRST mail you when a payment lands, and CardDocket marks it as confirmed. HDFC and Axis send no such mail, so you tell CardDocket yourself. Bills paid in CRED are picked up from its receipts.
 
@@ -142,6 +156,7 @@ To remove everything, run `./start uninstall`, delete `~/.carddocket` and this f
 | An old card that was replaced | **Edit card**, then **Remove card**. Its history is kept. |
 | The UPI app refuses to open from the page | Use **Copy UPI ID**, then **Pay to UPI ID** in your UPI app. |
 | Your phone cannot open the Tailscale address | Check that Tailscale is on, on both devices. On a Mac with the firewall on, allow CardDocket's Python under **System Settings > Network > Firewall > Options**. `./start --tailscale` prints which file to add. |
+| The UPI app refuses a larger amount | Some UPI apps limit payments that start from a link or a saved QR picture, reportedly to ₹2,000. Use **Copy UPI ID** and enter the payment in your UPI app yourself. |
 | "Something is already running on port 4840" | It may be CardDocket itself: open http://localhost:4840. To use another port: `CARDDOCKET_PORT=4850 ./start` |
 
 ## For developers
