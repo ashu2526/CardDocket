@@ -27,10 +27,42 @@ It runs on macOS and Linux. On Windows, use [WSL](https://learn.microsoft.com/wi
 ./start
 ```
 
-Your browser opens and asks for two things:
+Your browser opens and takes you through two steps. Everything you type is kept on your own computer. None of it is sent to us, because there is no "us": Cardstack has no server.
 
-1. **Your Gmail.** The quick way is a Google *app password*: turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv), create a password at [Google app passwords](https://myaccount.google.com/apppasswords), and paste its 16 letters. If you prefer a permission that can only read, use [Google sign-in](docs/gmail.md) instead. It takes about ten minutes.
-2. **Your name and birth date.** Banks lock each statement PDF with these. Cardstack uses them to find the right passwords and does not save your birth date.
+### Step 1: connect your Gmail
+
+There are two ways. Both work the same afterwards, so pick the one you are comfortable with.
+
+| | Option A: app password | Option B: Google sign-in |
+|---|---|---|
+| Time | about 2 minutes | about 10 minutes |
+| You need | 2-Step Verification | your own free Google Cloud project |
+| If someone steals the saved key | they can open your whole mailbox and send mail | they can read your whole mailbox, but not send or delete |
+| Lasts | until you delete it or change your Google password | 7 days while your Google project is in Testing, longer once you publish it |
+| Good for | getting started quickly | giving the least access |
+
+**Option A: app password.** This is a 16-letter password that Google makes for one app, so you never type your real Google password into Cardstack.
+
+1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv), if it is off.
+2. Open [Google app passwords](https://myaccount.google.com/apppasswords), type `Cardstack` as the name, and press **Create**.
+3. Paste your Gmail address and the 16 letters into Cardstack, and press **Connect Gmail**.
+
+**Option B: Google sign-in, read-only.** You make a small Google project of your own, so the permission is only between you and Google.
+
+1. Create a project in the [Google Cloud console](https://console.cloud.google.com/projectcreate).
+2. Turn on the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) for it.
+3. Set up the [sign-in screen](https://console.cloud.google.com/auth/overview) as **External**, and add your Gmail address as a test user under [Audience](https://console.cloud.google.com/auth/audience).
+4. Under [Clients](https://console.cloud.google.com/auth/clients), create a **Desktop app** client and download its JSON file.
+5. In Cardstack, choose **Use read-only Google sign-in instead**, paste what is in that file, and sign in.
+
+The [Gmail guide](docs/gmail.md) explains each step, the warning Google shows, and the 7 days.
+
+### Step 2: open your statements
+
+Type your name and birth date. Banks lock each statement PDF with these, and Cardstack uses them to find the right passwords. Your birth date is not saved. The passwords that worked are, on your computer.
+
+> [!IMPORTANT]
+> **It all stays on your computer, so keeping it safe is your responsibility.** Your Gmail key, statement passwords, bills and UPI IDs are saved in `~/.cardstack` and are not encrypted by Cardstack. Use a computer only you use, with a login password and disk encryption on. Do not share or upload that folder, the 16 letters or the JSON file, not even in an issue here.
 
 The first read covers about a year of statements and can take a few minutes. After that, Cardstack looks for new mail every 15 minutes while it is running.
 
@@ -77,13 +109,16 @@ It prints the address to open. There is no login page, so everyone on your Tails
 
 ## What happens to your data
 
+**It stays on your computer, and looking after it is up to you.**
+
 - Everything stays in one folder, `~/.cardstack`, that only your user account can read. There is no server of ours, no analytics and no account.
 - Cardstack connects to Google to read mail, and to nothing else.
 - It searches only for card mail from these banks and for CRED payment receipts. It opens your mailbox in read-only mode and never sends, changes or deletes mail.
 - A mail counts only when Google confirms that the bank's own domain signed it, so a forged mail cannot add a spend or a payment.
-- **An app password can open your whole mailbox.** It is stored unencrypted in that folder, along with your statement passwords and UPI IDs. Use a computer with disk encryption on. You can [delete the app password](https://myaccount.google.com/apppasswords) at any time.
+- Your Gmail key is stored unencrypted in that folder, along with your statement passwords and UPI IDs. Anyone who can open the folder can use them.
+- You can cut off access at any time: delete the [app password](https://myaccount.google.com/apppasswords), or remove Cardstack from your [Google connections](https://myaccount.google.com/connections).
 
-To remove everything, run `./start uninstall`, delete `~/.cardstack` and this folder, and delete the app password at Google.
+To remove everything, run `./start uninstall`, delete `~/.cardstack` and this folder, and cut off its access at Google as above.
 
 ## When something does not work
 
@@ -109,4 +144,4 @@ The tests run the whole setup against a pretend Gmail with made-up mails and loc
 
 ## Please note
 
-Cardstack is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: check amounts and due dates against your bank before you rely on them, and you are responsible for the payments you make. [MIT licence](LICENSE).
+Cardstack is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: check amounts and due dates against your bank before you rely on them, and you are responsible for your data, your Google access and the payments you make. [MIT licence](LICENSE).

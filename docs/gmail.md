@@ -1,6 +1,8 @@
 # Connecting Gmail
 
-Cardstack can read your mail in two ways. Both only read. They differ in what a thief could do if they got hold of the saved key.
+Cardstack can connect in two ways, and only reads mail with either. They differ in setup time, and in what someone could do if they stole the saved key.
+
+**Whichever you choose, the key stays on your computer**, in `~/.cardstack/settings.json`, and is sent only to Google. It is not encrypted by Cardstack, so keeping that computer and folder safe is your responsibility. Never share the key, and never paste it into an issue.
 
 | | App password | Google sign-in |
 |---|---|---|
@@ -11,7 +13,7 @@ Cardstack can read your mail in two ways. Both only read. They differ in what a 
 
 Gmail has no permission for "only bank mail". With either way, it is Cardstack's own code that asks for card mail and nothing else. The searches are `SEARCH` in [`alerts.py`](../cardstack/alerts.py) and `STATEMENTS` in [`sync.py`](../cardstack/sync.py).
 
-## App password
+## Option A: app password
 
 1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv).
 2. Open [Google app passwords](https://myaccount.google.com/apppasswords). Type `Cardstack` as the name and press **Create**.
@@ -19,7 +21,7 @@ Gmail has no permission for "only bank mail". With either way, it is Cardstack's
 
 To stop it, delete the password on the same page. Google also deletes app passwords when you change your Google password.
 
-## Google sign-in, read-only
+## Option B: Google sign-in, read-only
 
 You make your own small Google project, so the permission is between you and Google. Do this on the computer that runs Cardstack.
 
@@ -32,3 +34,7 @@ You make your own small Google project, so the permission is between you and Goo
 7. Google warns that the app is not verified. That is expected, because the app is your own project. Continue and allow it to read your mail.
 
 **The 7 days.** While the project's status is *Testing*, Google ends the sign-in after 7 days, and Cardstack asks you to connect again. You can press **Publish app** under Audience, then connect once more. Google may ask for more details or show limits for unverified apps, and its rules can change. If that gets in the way, use an app password.
+
+The JSON file you downloaded is no longer needed once you are connected. Delete it from your Downloads folder.
+
+To stop it, remove the app from your [Google connections](https://myaccount.google.com/connections), or delete the project in the Google Cloud console.
