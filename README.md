@@ -98,7 +98,7 @@ Banks change their mails and statements too, so yours may look different. Every 
 
 ## Paying a bill
 
-CardDocket never moves money. It fills in a UPI payment, and you approve it in your own UPI app.
+CardDocket never moves money. It fills in a UPI payment, and you approve it in your own UPI app. Please read the [disclaimer](#disclaimer) first.
 
 1. Press **Pay this bill** and choose the full amount or another amount.
 2. The first time, type your mobile number or, for IDFC FIRST, the card number. Your bank uses it as the card's UPI ID.
@@ -181,6 +181,12 @@ To remove everything, run `./start uninstall`, delete `~/.carddocket` and this f
 
 The tests run the whole setup against a pretend Gmail with made-up mails and locked PDFs. The app is plain Python, SQLite and one HTML file. See [how it works](docs/how-it-works.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The landing page is in `site/`; run `.venv/bin/python site/build.py` after changing the app, so its demo stays the same as the app.
 
-## Please note
+## Disclaimer
 
-CardDocket is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: it is not tested with every credit card, and payment rules can change at any time. Check amounts and due dates against your bank before you rely on them, pay before the due date, and you are responsible for your data, your Google access and the payments you make. [MIT licence](LICENSE).
+- **Personal project.** CardDocket is free, open-source software made for personal use and learning. It is not connected with, approved by or supported by the RBI, NPCI, CRED, Google, any bank or any UPI app. Their names and trademarks belong to them.
+- **Not financial advice, and not a payment service.** CardDocket shows what your bank mailed you and fills in a payment for you to approve in your own UPI app. It never holds or moves money.
+- **It can be wrong.** It is not tested with every credit card. Amounts, due dates and "paid" marks can be missing, late or incorrect. Your bank's app and statement are always right, so check them before you pay.
+- **Rules change.** Payment methods, UPI IDs and limits are decided by the RBI, NPCI, banks and UPI apps, and can change or stop at any time without notice.
+- **You use it at your own risk.** You are responsible for your payments, your data, your computer and your Google access. As far as the law allows, the authors and contributors are not liable for failed, late or wrong payments, fees, interest, effects on your credit score, lost data or any other loss.
+
+The software comes "as is", without any warranty, under the [MIT licence](LICENSE).

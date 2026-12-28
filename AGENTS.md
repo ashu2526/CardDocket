@@ -29,6 +29,7 @@ What you read may be sent to your AI provider, so keep private data out of your 
 8. When they see their cards, tell them:
    - Everything is saved on this computer, unencrypted, in `~/.carddocket`. Keeping it safe is their responsibility, so disk encryption should be on.
    - Before paying a full bill, send ₹1 to each card and check that it arrives. CardDocket is not tested with every credit card, and payment rules from the RBI, NPCI and banks can change at any time. HDFC cards have no UPI ID and are paid in an HDFC app; see "HDFC cards" in the README.
+   - CardDocket comes without any warranty, and they use it at their own risk. Point them to the Disclaimer in the README.
    - `./start install` makes it start at login. Offer it, and run it only if they say yes.
 
 If something goes wrong, ask what message they see and use the table under "When something does not work" in [README.md](README.md). Do not look for the answer in their data.
