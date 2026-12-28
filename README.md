@@ -84,14 +84,17 @@ It installs and starts CardDocket, then guides you through connecting Gmail. The
 
 ## Which banks work
 
-| Bank | Bills and statements | Spends from mail alerts | Bank mails you when a payment arrives | How the UPI ID is made | UPI ID checked with a real payment |
-|---|:-:|:-:|:-:|---|---|
-| ICICI | yes | yes | yes | your mobile number and last 4 digits | yes |
-| IDFC FIRST | yes | yes | yes | full card number | yes |
-| Axis | yes | no | no | your mobile number and last 4 digits | not yet, it follows [Axis's own page](https://www.axis.bank.in/blogs/credit-card/how-to-pay-your-loan-emi-and-credit-card-dues-using-upi) |
-| HDFC | yes | yes | no | none, [pay in an HDFC app](#hdfc-cards) | not possible |
+> [!IMPORTANT]
+> **CardDocket is not tested with every credit card, so yours may not work.** How card bills can be paid is decided by the RBI, NPCI and the banks, and it can change at any time. Something that works today may stop working tomorrow. Always send ₹1 first, and check the latest rules with your bank.
 
-The readers were written against real statements from a handful of cards. Yours may look different. Every bill is checked: the lines must add up to the total the bank printed, and CardDocket tells you when they do not. If a statement is not read, [open an issue](https://github.com/kartikpuri95/carddocket/issues) without attaching the statement. [Adding a bank](docs/add-a-bank.md) takes one pattern for its mails and one for its PDF.
+| Bank | Bills and statements | Spends from mail alerts | Bank mails you when a payment arrives | How you pay |
+|---|:-:|:-:|:-:|---|
+| ICICI | yes | yes | yes | UPI ID made of your mobile number and last 4 digits |
+| IDFC FIRST | yes | yes | yes | UPI ID made of the full card number |
+| Axis | yes | no | no | UPI ID made of your mobile number and last 4 digits, as on [Axis's page](https://www.axis.bank.in/blogs/credit-card/how-to-pay-your-loan-emi-and-credit-card-dues-using-upi) |
+| HDFC | yes | yes | no | [in an HDFC app](#hdfc-cards), as it has no UPI ID for cards that we know of |
+
+Banks change their mails and statements too, so yours may look different. Every bill is checked: the lines must add up to the total the bank printed, and CardDocket tells you when they do not. If a statement is not read, [open an issue](https://github.com/kartikpuri95/carddocket/issues) without attaching the statement. [Adding a bank](docs/add-a-bank.md) takes one pattern for its mails and one for its PDF.
 
 ## Paying a bill
 
@@ -117,7 +120,8 @@ HDFC cards can also be paid by bank transfer. Take the account details only from
 
 ### Things to note
 
-- **Send ₹1 first.** Our real payments to ICICI and IDFC FIRST were ₹1 and ₹2, so a large bill is not proven yet, and Axis is not tried at all.
+- **Not every card is tested.** Send ₹1 to each card first, and pay the full bill only after you see it arrive.
+- **The rules can change at any time.** The RBI, NPCI, your bank and your UPI app decide what is allowed, not CardDocket.
 - **Check the name** your UPI app shows before you enter your PIN. If it is not what you expect, stop.
 - **Large amounts can be refused.** Some UPI apps limit payments that start from a link or a saved picture, reportedly to ₹2,000. Use **Copy UPI ID** and enter the payment in your UPI app yourself.
 - **UPI has daily limits.** Most bank accounts allow about ₹1 lakh a day, and often only ₹5,000 on the first day with a new phone or UPI app. NPCI allows up to ₹5 lakh for a credit card bill, but your bank decides, and a payment sent straight to a card's UPI ID may not count as a bill.
@@ -125,7 +129,7 @@ HDFC cards can also be paid by bank transfer. Take the account details only from
 - **Paying only a part costs money.** The minimum due avoids the late fee, but interest still builds on the rest.
 - **CardDocket cannot see everything.** HDFC and Axis send no mail when a payment arrives, so "paid" is only what you told it. Check the bank's app.
 
-Limits and rules change. Your bank and your UPI app have the last word.
+The limits above are what we knew in December 2026. Check the current ones with your bank.
 
 ### After you pay
 
@@ -179,4 +183,4 @@ The tests run the whole setup against a pretend Gmail with made-up mails and loc
 
 ## Please note
 
-CardDocket is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: check amounts and due dates against your bank before you rely on them, and you are responsible for your data, your Google access and the payments you make. [MIT licence](LICENSE).
+CardDocket is a personal project. It is not connected with CRED, any bank, Google or any UPI app, and their names belong to them. It comes without any warranty: it is not tested with every credit card, and payment rules can change at any time. Check amounts and due dates against your bank before you rely on them, pay before the due date, and you are responsible for your data, your Google access and the payments you make. [MIT licence](LICENSE).

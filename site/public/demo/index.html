@@ -162,6 +162,7 @@ k.push(el('div',{class:'foot'},el('button',{class:'link',onclick:()=>edit(c)},'E
 /* paying */
 const LAKH=1e7,hint=(c,a,full)=>[!full&&a<c.statement.left?'Paying less than the full bill usually means interest on the rest.':'',a>LAKH?'Most bank accounts stop at ₹1 lakh a day on UPI. You may need another way to pay this one.':''].filter(Boolean).join(' ');
 const notes=c=>{const upi=c.vpa||c.needs;return el('details',{class:'notes'},el('summary',{},'Things to note'),el('ul',{},...[
+'CardDocket is not tested with every credit card. Payment rules come from the RBI, NPCI and your bank, and can change at any time.',
 upi?'Check the name your UPI app shows before you enter your PIN. If it is not what you expect, stop.':null,
 upi?'If your app refuses the amount, use Copy UPI ID and enter the payment there yourself. Some apps limit payments that start from a link, reportedly to ₹2,000.':null,
 'Most bank accounts allow about ₹1 lakh a day on UPI, and often only ₹5,000 on the first day with a new phone or UPI app.',
