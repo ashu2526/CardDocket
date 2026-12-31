@@ -107,6 +107,21 @@ class Small(unittest.TestCase):
         for bad in ("mx.google.com; dkim=fail header.i=@icici.bank.in", "mx.google.com; dkim=pass header.i=@noticici.bank.in.evil.com", "evil.com; dkim=pass header.i=@icici.bank.in", ""):
             self.assertIsNone(f(bad))
 
+    def test_a_bank_name_before_the_at_is_not_the_bank(self):
+        f = lambda v: mail.sender([("Authentication-Results", "mx.google.com;\r\n       " + v)])
+        for bad in ("dkim=pass header.i=icici.bank.in@evil.example header.s=a header.b=x;",
+                    "dkim=pass header.i=cred.club@evil.example header.s=a;",
+                    'dkim=pass header.i="@icici.bank.in"@evil.example header.s=a;',
+                    'dkim=pass header.i="x; dkim=pass header.i=@icici.bank.in y"@evil.example header.s=a;',
+                    'dkim=pass header.i="x\\"; dkim=pass header.i=@icici.bank.in y"@evil.example header.s=a;',
+                    'spf=pass (google.com: domain of "a; dkim=pass header.i=@icici.bank.in"@evil.example designates 192.0.2.1 as permitted sender) smtp.mailfrom=x@evil.example;',
+                    "spf=pass (google.com: dkim=pass header.i=@icici.bank.in) smtp.mailfrom=x@evil.example;",
+                    "dkim=pass header.i=@evil.example header.s=a; dkim=fail header.i=@icici.bank.in header.s=b"):
+            self.assertIsNone(f(bad), bad)
+        for good in ("dkim=pass header.i=alerts@icici.bank.in header.s=a header.b=x;", "dkim=pass (test mode) header.i=@icici.bank.in;", "dkim=pass header.d=ICICI.bank.in;",
+                     'spf=pass smtp.mailfrom="a+b=c@relay.example"; dkim=pass header.i=@relay.example header.s=a; dkim=pass header.i=@icici.bank.in header.s=b'):
+            self.assertEqual(f(good), "icici", good)
+
     def test_card_names(self):
         for issuer, subject, want in (("hdfc", "Your HDFC Bank - Swiggy HDFC Bank Credit Card Statement - May", "HDFC Swiggy"), ("hdfc", "Your HDFC Bank - Tata Neu Infinity HDFC Bank Credit Card Statement - May", "HDFC Tata Neu Infinity"),
                                       ("icici", "ICICI Bank Credit Card Statement for the period", None), ("icici", "Amazon Pay ICICI Bank Credit Card Statement", "Amazon Pay ICICI"), ("idfc", "Your IDFC FIRST Millennia Credit Card Statement", "IDFC FIRST Millennia"), ("axis", "Your Credit Card Statement", None)):

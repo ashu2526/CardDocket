@@ -29,14 +29,22 @@ def flat(rich, plain):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h)) + " " + " ".join(plain)).strip()
 
 
+def signers(auth):
+    """The domains whose signature Gmail found good. A sender can write anything before the @ of header.i, in quotes or in a comment,
+    a bank's name too. So those go first, and only the domain after the @ counts."""
+    auth = re.sub(r"\([^()]*\)", " ", re.sub(r'"(?:\\.|[^"\\])*"', "", auth))
+    found = (re.match(r"\s*dkim=pass\s(?:.*?\s)?header\.[id]=(\S+)", part, re.S) for part in auth.split(";"))
+    return [m[1].rpartition("@")[2].lower() for m in found if m]
+
+
 def sender(headers):
     """The bank whose domain signed this mail, or "cred", by Gmail's own DKIM result. Forged senders return None."""
     auth = next((v for k, v in headers if k.lower() == "authentication-results"), "")   # Gmail puts its own on top
     if not auth.strip().lower().startswith("mx.google.com"):
         return None
-    for d in re.findall(r"dkim=pass[^;]*?header\.[id]=@?([\w.-]+)", auth):
+    for d in signers(auth):
         for key, domains in [(k, i["domains"]) for k, i in ISSUERS.items()] + [("cred", ["cred.club"])]:
-            if any(d.lower() == x or d.lower().endswith("." + x) for x in domains):
+            if any(d == x or d.endswith("." + x) for x in domains):
                 return key
     return None
 
