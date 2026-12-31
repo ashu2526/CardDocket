@@ -8,8 +8,12 @@ NAMES = [(i, n, re.compile(p, re.I)) for i, p, n in [
     ("icici", r"hpcl", "HPCL ICICI"), ("icici", r"make ?my ?trip", "MakeMyTrip ICICI")]]
 
 
+MAILED = {i: re.compile(p, re.I) for i, p in dict(
+    sbi=r"Your (\S.{1,20}?) SBI Card Monthly Statement", bob=r"your BOBCARD (?:VISA |MASTERCARD |RUPAY )?(\S.{1,20}?) credit card ending", hsbc=r"statement \(HSBC (\S.{1,20}?)(?: CREDIT CARD)?\)").items()}
+
+
 def is_statement(issuer, subject):
-    return bool(issuer and re.search(r"credit card", subject, re.I) and re.search(r"statement|ending xx", subject, re.I))
+    return bool(issuer and re.search(r"credit card|sbi card", subject, re.I) and re.search(r"statement|ending xx", subject, re.I))
 
 
 def product(issuer, subject):
@@ -17,6 +21,9 @@ def product(issuer, subject):
     known = next((n for i, n, p in NAMES if i == issuer and p.search(subject)), None)
     m = re.search(r"HDFC Bank\s*[-–]\s*(\S.{1,24}?)\s+(?:HDFC Bank\s+)?Credit Card Statement", subject, re.I) if issuer == "hdfc" else \
         re.search(r"FIRST (Wealth|Select|Classic|Millennia|Power\+?|SWYP|WOW!?|Mayura|Ashva)\b", subject, re.I) if issuer == "idfc" else None
+    if issuer in MAILED:
+        m = MAILED[issuer].search(subject)
+        return f"{dict(sbi='SBI', bob='BOBCARD', hsbc='HSBC')[issuer]} {m[1].title()}" if m else None
     return known or (f"{dict(hdfc='HDFC', idfc='IDFC FIRST')[issuer]} {m[1]}" if m else None)
 
 

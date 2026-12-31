@@ -16,6 +16,7 @@ CRED receipt ── a bill paid there ──────────────
 | `carddocket/mail.py` | the two ways into Gmail, and who really signed a mail |
 | `carddocket/sync.py` | new mail in, each mail once |
 | `carddocket/alerts.py` | an alert mail becomes a spend or a payment |
+| `carddocket/mailbills.py` | a statement mail that prints its total becomes a bill without lines |
 | `carddocket/pdfs.py` | which card a statement belongs to, and its password |
 | `carddocket/statements.py` | a statement PDF becomes a bill with all its lines |
 | `carddocket/issuers.py` | per bank: UPI ID format and mail domains |
@@ -27,7 +28,7 @@ CRED receipt ── a bill paid there ──────────────
 
 - **Never guess an amount.** A mail that does not fit a known layout is left out. A bill whose lines do not add up is marked.
 - **Mail can never set a UPI ID.** It comes only from what you type.
-- **Bank and last 4 digits decide the card,** so two cards from one bank do not mix.
+- **Bank and last 4 digits decide the card,** so two cards from one bank do not mix. A mail with fewer digits counts only if one card fits.
 - **Counting a payment twice would hide part of a bill.** Banks and CRED can both mail about one payment, so when in doubt it counts once.
 - **Only this computer can ask.** The server checks the address used to reach it and a header that other websites cannot send.
 

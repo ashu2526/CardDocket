@@ -69,6 +69,8 @@ class Store:
             self.db.execute("alter table cards add column product text")
         if "hidden" not in {r["name"] for r in self.db.execute("pragma table_info(cards)")}:
             self.db.execute("alter table cards add column hidden integer not null default 0")
+        if "mailed" not in {r["name"] for r in self.db.execute("pragma table_info(statements)")}:
+            self.db.execute("alter table statements add column mailed integer not null default 0")   # read from the mail itself, so it has no lines
         self.db.execute("create unique index if not exists tx_mail on transactions(gmail_id)")
         self.db.execute("create table if not exists shop_groups(name text primary key, grp text not null)")
         self.mine = {r["name"]: r["grp"] for r in self.db.execute("select * from shop_groups")}
@@ -92,6 +94,7 @@ class Store:
             v = ""   # a card that is paid in its bank's own app
         else:
             v = build_vpa(issuer, last4, mobile, number, vpa)
+        self.learn(issuer, last4)
         try:
             return self.db.execute("insert into cards(issuer,label,last4,vpa) values(?,?,?,?)",
                                    (issuer, label or ISSUERS[issuer]["name"], last4, v)).lastrowid
@@ -141,9 +144,45 @@ class Store:
 
     def card_for(self, issuer, last4):
         """The card an alert names. A new one is added by itself, without a UPI ID, so it cannot be paid yet."""
+        self.learn(issuer, last4)
         c = self.one("select id from cards where issuer=? and last4=?", issuer, last4)
         return c["id"] if c else self.db.execute("insert into cards(issuer,label,last4,vpa) values(?,?,?,'')",
                                                  (issuer, ISSUERS[issuer]["name"], last4)).lastrowid
+
+    def learn(self, issuer, last4):
+        """A bill can come before any alert, from a bank that shows only some digits. That card is kept as XX77 or XXXX until a mail shows them all."""
+        if re.fullmatch("[0-9]{4}", last4) and not self.one("select 1 from cards where issuer=? and last4=?", issuer, last4):
+            l = [c for c in self.all("select id,last4 from cards where issuer=? and last4 like 'X%'", issuer) if last4.endswith(c["last4"].strip("X"))]
+            if len(l) == 1:
+                self.db.execute("update cards set last4=? where id=?", (last4, l[0]["id"]))
+
+    def card_ending(self, issuer, end):
+        """The one card of this bank with these last digits, or None if there is none or it could be either of two."""
+        l = [c["id"] for c in self.all("select id,last4 from cards where issuer=?", issuer) if c["last4"].endswith(end)]
+        return l[0] if len(l) == 1 else None
+
+    def add_mailed(self, gmail_id, issuer, product, day, b):
+        """b: what mailbills.read returned. False if we cannot tell which card it is for. Without a total the card shows that a bill came, and you type the amount."""
+        self.db.execute("begin immediate")
+        try:
+            known = self.all("select id,last4 from cards where issuer=?", issuer)
+            cid = self.card_ending(issuer, b["end"])
+            if not cid and not any(c["last4"].endswith(b["end"]) for c in known):
+                cid = self.card_for(issuer, b["end"].rjust(4, "X"))
+            has = cid and self.card(cid)["product"]
+            if not cid or (len(b["end"]) < 4 and product and has and has != product):   # another card from this bank: a replaced one, most likely
+                self.db.execute("commit")
+                return False
+            if product and not has:
+                self.db.execute("update cards set product=?, label=case when label=? then ? else label end where id=?", (product, ISSUERS[issuer]["name"], product, cid))
+            if not self.one("select 1 from statements where gmail_id=? or (card_id=? and day>?)", gmail_id, cid, day):
+                self.db.execute("update cards set hidden=0 where id=?", (cid,))
+            self.db.execute("insert or ignore into statements(card_id,gmail_id,day,total,minimum,due,mailed) values(?,?,?,?,?,?,1)", (cid, gmail_id, day, b["total"], b["minimum"], b["due"]))
+            self.db.execute("commit")
+            return True
+        except BaseException:
+            self.db.execute("rollback")
+            raise
 
     def named_card(self, issuer, product, last4):
         """Bank and last 4 digits decide which card it is, so two cards from one bank never mix. The name is only a label."""
@@ -196,6 +235,9 @@ class Store:
 
     def add_alert(self, gmail_id, issuer, a):
         """a: what alerts.read returned. Each mail is recorded once; one that was not understood can be tried again."""
+        if isinstance(a, dict) and not a["last4"]:   # slice's payment mail names no card
+            only = self.card_ending(issuer, "")
+            a = dict(a, last4=self.card(only)["last4"]) if only else None
         self.db.execute("begin immediate")
         try:
             new = self.db.execute("insert into mails values(?,?,?) on conflict(gmail_id) do update set result=excluded.result, at=excluded.at where mails.result='unread' and excluded.result<>'unread'", (gmail_id, a["kind"] if isinstance(a, dict) else a or "unread", now())).rowcount
@@ -235,7 +277,7 @@ class Store:
 
     def bill(self, sid):
         """One past bill with everything on it."""
-        s = self.one("select id,card_id,day,due,total,proved from statements where id=?", sid)
+        s = self.one("select id,card_id,day,due,total,proved,mailed from statements where id=?", sid)
         if not s:
             raise ValueError("No such bill")
         return dict(s, inside=self.transactions(s["card_id"], sid), settled=self.settled(sid))
@@ -249,6 +291,8 @@ class Store:
         alerts = self.all("select id,day,merchant,amount,kind from transactions where card_id=? and statement_id is null order by day desc, id desc", cid)
         if not s or not s["gmail_id"]:
             return alerts
+        if s["mailed"]:   # no lines to compare with. A payment from the day of the bill can be in its total already, so only later ones count
+            return [a for a in alerts if a["day"] > s["day"]]
         edge = (dt.date.fromisoformat(s["day"]) - dt.timedelta(3)).isoformat()
         on_bill = [(r["day"], r["amount"], r["kind"]) for r in self.all("select day,amount,kind from transactions where statement_id=? and day>=?", s["id"], (dt.date.fromisoformat(edge) - dt.timedelta(3)).isoformat())]
         out = []
@@ -351,5 +395,5 @@ class Store:
                             source=ISSUERS[c["issuer"]]["source"], verified=bool(c["verified_at"]), statement=s,
                             pending=self.one("select id,kind,amount from payments where card_id=? and status='started'", c["id"]),
                             tested=bool(self.one("select 1 from payments where card_id=? and kind='bill' and status='paid' and vpa=?", c["id"], c["vpa"]))))
-        out.sort(key=lambda c: (not (c["statement"] and c["statement"]["left"]), (c["statement"] or {}).get("due") or "9999"))
+        out.sort(key=lambda c: (not (c["statement"] and c["statement"]["left"] != 0), (c["statement"] or {}).get("due") or "9999"))
         return dict(cards=out, groups=ALL, issuers={k: dict(name=v["name"], needs=v["needs"]) for k, v in ISSUERS.items()})

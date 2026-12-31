@@ -1,8 +1,9 @@
 """Banks: how to build the UPI ID that pays a card bill, and who sends its statement mail."""
 import re
 
-# mails: the bank mails you when a payment reaches the card (HDFC and Axis do not).
+# mails: the bank mails you when a payment reaches the card (HDFC, Axis, SBI and BOBCARD do not).
 # needs: what the UPI ID is made of. None = we know of no UPI ID the bank has published for cards, so the bill is paid in another app.
+# mailed: the bill is read from the statement mail (mailbills.py) and not from its PDF, so there are no single spends on it.
 ISSUERS = {
     "axis": dict(name="Axis Bank", needs="mobile", source="bank",
                  domains=["axisbank.com", "axis.bank.in", "axisbankmail.bank.in"]),
@@ -12,6 +13,14 @@ ISSUERS = {
                  domains=["idfcfirstbank.com", "idfcfirst.bank.in"]),
     "hdfc": dict(name="HDFC Bank", needs=None, source=None,
                  domains=["hdfcbank.net", "hdfcbank.com", "hdfcbank.bank.in", "hdfc.bank.in"]),
+    "sbi": dict(name="SBI Card", needs=None, source=None, mailed=True,
+                domains=["sbicard.com"]),
+    "bob": dict(name="BOBCARD", needs=None, source=None, mailed=True,
+                domains=["bobcard.co.in"]),
+    "slice": dict(name="slice", needs=None, source=None, mailed=True, mails=True,
+                  domains=["slice.bank.in"]),
+    "hsbc": dict(name="HSBC", needs=None, source=None, mailed=True, mails=True,
+                 domains=["hsbc.bank.in", "hsbc.co.in", "hsbc.com"]),
 }
 VPA = re.compile(r"[A-Za-z0-9._-]{2,100}@[A-Za-z][A-Za-z0-9.-]{1,40}")
 

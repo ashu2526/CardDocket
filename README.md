@@ -93,6 +93,14 @@ It installs and starts CardDocket, then guides you through connecting Gmail. The
 | IDFC FIRST | yes | yes | yes | UPI ID made of the full card number |
 | Axis | yes | no | no | UPI ID made of your mobile number and last 4 digits, as on [Axis's page](https://www.axis.bank.in/blogs/credit-card/how-to-pay-your-loan-emi-and-credit-card-dues-using-upi) |
 | HDFC | yes | yes | no | [in an HDFC app](#hdfc-cards), as it has no UPI ID for cards that we know of |
+| SBI Card | total and due date | yes | no | in its own app, or the credit card section of any UPI app |
+| BOBCARD | total and due date | no | no | the same |
+| slice | total and due date | UPI spends | yes | the same |
+| HSBC | you type the amount | yes | yes | the same |
+
+SBI Card, BOBCARD and slice print the total and the due date in the mail itself, so CardDocket takes them from there. It does not open their PDFs yet, so you do not see the single spends on those bills. HSBC's mail has no amount: CardDocket shows that a bill came, and you type it in.
+
+SBI's bill mail shows only the last 2 digits of the card, and those of slice and HSBC show none. CardDocket learns the rest from your spend alerts, and shows `XX` until then. If you have two cards that it cannot tell apart, it leaves the bill out and says so under **Settings**.
 
 Banks change their mails and statements too, so yours may look different. Every bill is checked: the lines must add up to the total the bank printed, and CardDocket tells you when they do not. If a statement is not read, [open an issue](https://github.com/kartikpuri95/carddocket/issues) without attaching the statement. [Adding a bank](docs/add-a-bank.md) takes one pattern for its mails and one for its PDF.
 
@@ -127,13 +135,13 @@ HDFC cards can also be paid by bank transfer. Take the account details only from
 - **UPI has daily limits.** Most bank accounts allow about ₹1 lakh a day, and often only ₹5,000 on the first day with a new phone or UPI app. NPCI allows up to ₹5 lakh for a credit card bill, but your bank decides, and a payment sent straight to a card's UPI ID may not count as a bill.
 - **Pay a few days early.** The money can take a day or two to reach the card, and 2 to 4 days through some other apps.
 - **Paying only a part costs money.** The minimum due avoids the late fee, but interest still builds on the rest.
-- **CardDocket cannot see everything.** HDFC and Axis send no mail when a payment arrives, so "paid" is only what you told it. Check the bank's app.
+- **CardDocket cannot see everything.** HDFC, Axis, SBI Card and BOBCARD send no mail when a payment arrives, so "paid" is only what you told it. On a bill read from the mail itself, a payment from the day of that mail or before does not count, as it can be in the total already. Check the bank's app.
 
 The limits above are what we knew in December 2026. Check the current ones with your bank.
 
 ### After you pay
 
-ICICI and IDFC FIRST mail you when a payment lands, and CardDocket marks it as confirmed. HDFC and Axis send no such mail, so you tell CardDocket yourself. Bills paid in CRED are picked up from its receipts.
+ICICI, IDFC FIRST, slice and HSBC mail you when a payment lands, and CardDocket marks it as confirmed. HDFC, Axis, SBI Card and BOBCARD send no such mail, so you tell CardDocket yourself. Bills paid in CRED are picked up from its receipts.
 
 ## On your phone
 

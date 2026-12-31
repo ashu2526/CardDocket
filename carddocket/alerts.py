@@ -10,6 +10,11 @@ RULES = [  # issuer, kind, pattern with named groups
     ("icici", "payment", rf"payment of INR (?P<amt>{A}) (?:(?!INR).){{0,80}}?Credit Card (?:account )?(?:\d{{4}} XXXX XXXX |XX)(?P<l4>\d{{4}})(?:(?!INR).){{0,60}}? on (?P<day>\w+ \d{{1,2}}, ?\d{{4}}|\d{{1,2}}[- /]\w+[- /]\d{{2,4}})"),
     ("idfc", "spend", rf"INR (?P<amt>{A}) (?:\w+ ){{0,2}}?spent (?:on|using|from) your IDFC FIRST (?:[\w®+]+ ){{0,4}}?Credit Card ending XX(?P<l4>\d{{4}}) at (?P<who>.+?) on (?P<day>\d{{1,2}} \w{{3}} \d{{4}})"),
     ("idfc", "payment", rf"payment of Rs\.? ?(?P<amt>{A}) (?:(?!Rs\.).){{0,40}}?received on your FIRST (?:(?!Rs\.).){{0,70}}?XX(?P<l4>\d{{4}}) on (?P<day>\d{{1,2}} \w{{3}} \d{{4}})"),
+    ("sbi", "spend", rf"Rs\.? ?(?P<amt>{A}) spent on your SBI Credit Card ending (?P<l4>\d{{4}}) at (?P<who>.+?) on (?P<day>\d\d/\d\d/\d\d)\."),
+    ("slice", "spend", rf"₹ ?(?P<amt>{A}) spent on your slice credit card xx(?P<l4>\d{{4}}) via UPI\. Transaction date (?P<day>\d\d-\w{{3}}-\d\d) To (?P<who>.+?) RRN \d"),
+    ("slice", "payment", rf"received your repayment of ₹ ?(?P<amt>{A}) for the slice credit card\."),   # no card and no date: see read()
+    ("hsbc", "spend", rf"your HSBC Credit Card xx(?P<l4>\d{{4}}) was used for a transaction of INR (?P<amt>{A}) at (?P<who>.+?) on (?P<day>\d\d/\d\d/\d\d)\. Available limit"),
+    ("hsbc", "payment", rf"your payment of INR (?P<amt>{A}) for your HSBC Credit Card ending (?P<l4>\d{{4}}) was successfully posted to your card account on (?P<day>\d\d-\w{{3}}-\d{{4}})"),
 ]
 RULES = [(i, k, re.compile(p, re.I)) for i, k, p in RULES]
 # Where these mails come from, as a Gmail search
@@ -18,12 +23,15 @@ CRED = re.compile(rf"(?P<bank>HDFC|ICICI|Axis|IDFC First) Bank\W+(?P<l4>\d{{4}})
 VIA_CRED = "Paid with CRED"
 SEARCH = ('{(from:cred.club subject:"bill payment was successful") (from:alerts@hdfcbank.bank.in subject:("payment was made using your credit card" OR "UPI txn")) '
           '(from:credit_cards@icici.bank.in subject:("transaction alert" OR "payment")) '
-          '(from:noreply@idfcfirstbank.com subject:"debit alert") (from:idfcfirstbank.com subject:"payment received")}')
+          '(from:noreply@idfcfirstbank.com subject:"debit alert") (from:idfcfirstbank.com subject:"payment received") '
+          '(from:onlinesbicard@sbicard.com subject:"transaction alert") '
+          '(from:noreply@slice.bank.in subject:("spent on your credit card" OR "payment received for your slice credit card")) '
+          '(from:hsbc@hsbc.bank.in subject:("credit card transaction alert" OR "credit card payment posted"))}')
 
 
 def paise(s):
     r, _, p = s.replace(",", "").partition(".")
-    return int(r) * 100 + int((p + "00")[:2])
+    return int(r or 0) * 100 + int((p + "00")[:2])
 
 
 def day(s):
@@ -36,17 +44,20 @@ def day(s):
     return None
 
 
-def read(issuer, text):
+def read(issuer, text, sent=None):
     """dict(kind, last4, amount, day, merchant), "skip" for a bank account rather than a card,
-    "foreign" for a spend whose rupee amount only the statement will give, or None if not understood."""
+    "foreign" for a spend whose rupee amount only the statement will give, or None if not understood.
+    sent: the day of the mail, for slice's payment mail, which names neither a day nor a card. Its last4 is ""."""
     if issuer == "cred":
         m = CRED.search(re.sub(r"\s+", " ", text))
         return dict(kind="payment", issuer=m["bank"].split()[0].lower(), last4=m["l4"], amount=paise(m["amt"]), day=day(m["day"]), merchant=VIA_CRED) if m and day(m["day"]) else None
     for i, kind, p in RULES:
         m = p.search(text) if i == issuer else None
-        if m and day(m["day"]):
-            who = re.sub(r"\s+", " ", m["who"]).strip(" .") if "who" in m.groupdict() else "Payment received"
-            return dict(kind=kind, last4=m["l4"], amount=paise(m["amt"]), day=day(m["day"]), merchant=who[:80])
+        g = m.groupdict() if m else {}
+        when = day(g["day"]) if g.get("day") else sent
+        if m and when:
+            who = re.sub(r"\s+", " ", g["who"]).strip(" .") if "who" in g else "Payment received"
+            return dict(kind=kind, last4=g.get("l4", ""), amount=paise(g["amt"]), day=when, merchant=who[:80])
     if issuer == "icici" and re.search(r"Credit Card XX\d{4} has been used for a transaction of (?!INR)[A-Z]{3} [\d,.]+ on ", text):
         return "foreign"
     if issuer == "hdfc" and re.search(r"debited from (?:your )?(?:HDFC Bank )?(?:a/c|account)|from your (?:HDFC Bank )?(?:savings|a/c|account)", text, re.I):

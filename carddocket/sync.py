@@ -1,14 +1,20 @@
 """The cycle: new bank mail -> spends, payments and statement PDFs. Safe to run any time; every mail is handled once."""
-import collections, datetime as dt, os
-import alerts, mail, pdfs, settings, statements
+import collections, datetime as dt, os, time
+import alerts, mail, mailbills, pdfs, settings, statements
+from issuers import ISSUERS
 from store import Store
 
 VERSION = 1   # raise this when the statement reader learns something new, and unread statements are tried again
 # The banks moved their mail to .bank.in addresses between December 2025 and April 2026. Both are needed for a year of bills.
 STATEMENTS = ('from:{cc.statements@axis.bank.in cc.statements@axisbank.com credit_cards@icici.bank.in credit_cards@icicibank.com '
-              'emailstatements.cards@hdfcbank.bank.in emailstatements.cards@hdfcbank.net statement@idfcfirst.bank.in statement@idfcfirstbank.com} '
+              'emailstatements.cards@hdfcbank.bank.in emailstatements.cards@hdfcbank.net statement@idfcfirst.bank.in statement@idfcfirstbank.com '
+              'statements@sbicard.com donotreply@bobcard.co.in noreply@slice.bank.in creditcardstatement@mail.hsbc.bank.in creditcardstatement@mail.hsbc.co.in} '
               'has:attachment filename:pdf')
 FIRST = dict(alerts=60, statements=400)   # days to look back the first time
+
+
+def date(ts):
+    return dt.date.fromtimestamp(ts).isoformat()
 
 
 def fetch(box, store, days, say):
@@ -20,21 +26,36 @@ def fetch(box, store, days, say):
     for n, i in enumerate(bills):
         say(f"Reading bank mail, {n + 1} of {total}")
         m = box.get(i)
-        issuer, files = mail.sender(m.headers), []
+        issuer, files, bill = mail.sender(m.headers), [], None
         if pdfs.is_statement(issuer, m.subject):
-            for k, data in enumerate(m.pdfs()):
-                files.append(f"{i}-{k}.pdf")
-                settings.save(files[-1], data)   # still locked, just as the bank sent it
+            if ISSUERS[issuer].get("mailed"):
+                bill = mailbills.read(issuer, m.subject, m.text)   # its PDF cannot be read yet, so it is not kept
+            else:
+                for k, data in enumerate(m.pdfs()):
+                    files.append(f"{i}-{k}.pdf")
+                    settings.save(files[-1], data)   # still locked, just as the bank sent it
             count["bills"] += 1
-        meta[i] = dict(issuer=issuer, product=pdfs.product(issuer, m.subject), ts=m.ts, files=files)
+        meta[i] = dict(issuer=issuer, product=pdfs.product(issuer, m.subject), ts=m.ts, files=files, **(dict(bill=bill) if bill else {}))
         settings.save("statements.json", meta)
+    later = []
     for n, i in enumerate(todo):
         say(f"Reading bank mail, {len(bills) + n + 1} of {total}")
         m = box.get(i)
         issuer = mail.sender(m.headers)
-        a = alerts.read(issuer, m.text) if issuer else "unsigned"
-        store.add_alert(i, issuer, a)
+        a = alerts.read(issuer, m.text, date(m.ts)) if issuer else "unsigned"
         count["alerts"] += isinstance(a, dict)
+        if isinstance(a, dict) and not a["last4"]:
+            later.append((i, issuer, a))
+        else:
+            store.add_alert(i, issuer, a)
+    # Alerts name the card in full, so they go first. Then bills, which may show fewer digits, then payments that name no card at all.
+    for i, x in sorted(meta.items(), key=lambda kv: -kv[1]["ts"]):   # newest first: a card is named after its newest bill
+        if x.get("bill") and x.get("result") not in ("ok", "old"):
+            done = store.add_mailed(i, x["issuer"], x["product"], date(x["ts"]), x["bill"])
+            x["result"] = "ok" if done else "unread" if time.time() - x["ts"] < 45 * 86400 else "old"
+    settings.save("statements.json", meta)
+    for i, issuer, a in later:
+        store.add_alert(i, issuer, a)
     return count
 
 
