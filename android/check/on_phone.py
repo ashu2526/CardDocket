@@ -12,6 +12,8 @@ def aes(way, key, iv, data):
 
 def lend_pypdf_aes():
     """The tests make their locked PDFs with pypdf, which has no AES of its own here."""
+    import PIL
+    PIL.__version__ = "0"   # pypdf asks for it
     import pypdf._encryption as e
     ecb = lambda way: lambda key, data: b"".join(aes(way, key, bytes(16), data[i:i + 16]) for i in range(0, len(data), 16))
 
