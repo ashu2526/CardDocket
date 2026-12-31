@@ -8,3 +8,10 @@ __pycache__/
 *.pdf
 *.pyc
 client_secret*.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.jks
+*.keystore

@@ -5,12 +5,12 @@
   ./start demo            made-up cards, nothing connected
   ./start --tailscale     also reachable from your own devices on Tailscale
 """
-import datetime as dt, json, os, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse, webbrowser
+import datetime as dt, hmac, json, os, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import demo, mail, qr, settings, sync
 from store import Store
 
-STATIC = {"/geist-latin.woff2": "font/woff2", "/geist-latin-ext.woff2": "font/woff2", "/logo.svg": "image/svg+xml"}
+KINDS = {".woff2": "font/woff2", ".svg": "image/svg+xml"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVERY = 15 * 60
 
@@ -29,8 +29,11 @@ def tailnet():
 
 
 class App:
-    def __init__(self, data=None, port=4840):
-        """data: a folder of made-up cards. Without it, the real ones."""
+    def __init__(self, data=None, port=4840, ui=HERE, key=None):
+        """data: a folder of made-up cards. Without it, the real ones. ui: the folder with the page and its static files.
+        key: on a phone every app can reach this port, so there only a window that has this key as a cookie gets in."""
+        self.ui, self.key = ui, key
+        self.static = {"/" + n: KINDS[os.path.splitext(n)[1]] for n in os.listdir(os.path.join(ui, "static")) if os.path.splitext(n)[1] in KINDS}
         self.demo, self.port, self.lock = bool(data), port, threading.Lock()
         self.db = os.path.join(data, "demo.db") if data else settings.path("carddocket.db")
         self.store = Store(self.db)
@@ -200,22 +203,31 @@ def handler(app):
             self.wfile.write(body)
 
         def allowed(self):
-            if app.knows((self.headers.get("Host") or "").rsplit(":", 1)[0].lower()):
-                return True
-            self.send(421, {"error": "wrong host"})
+            if not app.knows((self.headers.get("Host") or "").rsplit(":", 1)[0].lower()):
+                return self.send(421, {"error": "wrong host"})
+            if app.key and not any(hmac.compare_digest(c.strip().encode(), f"key={app.key}".encode()) for c in (self.headers.get("Cookie") or "").split(";")):
+                return self.send(403, {"error": "forbidden"})
+            return True
 
         def file(self, name, kind):
-            with open(os.path.join(HERE, name), "rb") as f:
+            with open(os.path.join(app.ui, name), "rb") as f:
                 self.send(200, f.read(), kind)
 
         def do_GET(self):
+            path, _, query = self.path.partition("?")
+            if app.key and path == "/oauth" and app.knows((self.headers.get("Host") or "").rsplit(":", 1)[0].lower()):   # Google sends the phone's browser here, which has no key. The sign in checks its own state
+                try:
+                    app.came_back(query)
+                    text = "You are signed in. Go back to CardDocket."
+                except mail.MailError as e:
+                    app.problem = text = str(e)
+                return self.send(200, text.encode(), "text/plain; charset=utf-8")
             if not self.allowed():
                 return
-            path, _, query = self.path.partition("?")
             if path == "/":
                 return self.file("index.html", "text/html; charset=utf-8")
-            if path in STATIC:
-                return self.file(os.path.join("static", path[1:]), STATIC[path])
+            if path in app.static:
+                return self.file(os.path.join("static", path[1:]), app.static[path])
             if path == "/oauth" and not app.demo:
                 try:
                     app.came_back(query)
