@@ -54,7 +54,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "shots-${{ steps.name.outputs.n }}", path: shots, retention-days: 14, if-no-files-found: ignore }
-  # Only an app that passed on both emulators gets here. It is offered as a plain .apk, so a phone can open it straight from this page.
+  # Only an app that passed on both emulators gets here. It is offered as a zip, because Chrome and Brave on Android can hang at 100% on a plain .apk (brave/brave-browser#57530).
   phone:
     needs: emulator
     runs-on: ubuntu-latest
@@ -63,4 +63,4 @@ jobs:
         with: { name: apk, path: apk }
       - run: mv apk/app-release.apk CardDocket.apk && echo "::notice::CardDocket.apk sha256 $(sha256sum CardDocket.apk | cut -d" " -f1)"
       - uses: actions/upload-artifact@v7
-        with: { path: CardDocket.apk, archive: false, retention-days: 90 }
+        with: { name: CardDocket, path: CardDocket.apk, retention-days: 90 }

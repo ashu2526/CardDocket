@@ -12,7 +12,7 @@ It asks for internet access and the screen lock, nothing else. Bills and the Gma
 
 ## Build and test
 
-GitHub does both on every push that changes the app (`.github/workflows/android.yml`). The normal tests run inside the app on emulators with Android 16 and 17, together with real taps, locked PDFs, the connection to Gmail and the lock. Only made-up cards are used. If all of it passes, `CardDocket.apk` is at the foot of the run's page.
+GitHub does both on every push that changes the app (`.github/workflows/android.yml`). The normal tests run inside the app on emulators with Android 16 and 17, together with real taps, locked PDFs, the connection to Gmail and the lock. Only made-up cards are used. If all of it passes, `CardDocket` is at the foot of the run's page: a zip with the app in it, because Chrome on Android can hang at 100% on a plain `.apk`.
 
 On a computer with the Android SDK and Gradle 8.14:
 
